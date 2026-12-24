@@ -1,4 +1,8 @@
+<a id="readme-top"></a>
+
 # ☀️ SunOps · DataOps pour une centrale solaire, déployé par Jenkins derrière un *Data Canary*
+
+![SunOps : les mesures circulent de Bronze à Gold, une mesure invalide tombe en quarantaine, le Data Canary surveille](docs/images/hero.svg)
 
 [![ci](https://github.com/amine-LabsCraft/AWS-Jenkins-Pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/amine-LabsCraft/AWS-Jenkins-Pipeline/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
@@ -16,13 +20,24 @@
 > produites par l'ancienne et la nouvelle version du code, et bloque si les chiffres ont bougé
 > sans raison.**
 
+### 🧭 Choisissez votre parcours
+
+| Vous voulez… | Suivez ce chemin |
+|---|---|
+| 👋 **Comprendre l'idée**, sans jargon | [En 2 minutes](#-en-2-minutes-pour-tout-le-monde) → [Le problème métier](#-le-problème-métier) → [Résultats](#-résultats) |
+| 🎮 **Jouer** contre le canari | [PROMOTE ou BLOCK ?](#-à-vous-de-jouer--promote-ou-block-) |
+| 🛠️ **Voir la data** de près | [Le voyage d'une mesure](#-le-voyage-dune-mesure) → [Le contrat](#-le-contrat-de-données) → [Le modèle Gold](#-modèle-de-données-gold) |
+| 🚢 **Voir la mise en production** | [Data Canary](#-lidée-originale--le-data-canary) → [Jenkins](#-cicd-avec-jenkins) → [AWS](#%EF%B8%8F-déployer-sur-aws) |
+| ⚡ **Tester tout de suite** | [La démo en 10 secondes, sans Docker](#-lancer-le-projet) |
+
 ![SunOps : le pipeline de bout en bout, avec ses composants](docs/images/pipeline-overview.png)
 
 <sub>En haut, le flux de données quotidien (Python → S3 → Spark → PostgreSQL → dbt → Grafana, orchestré par Airflow). En bas, la mise en production (GitHub → Jenkins → Docker → Data Canary → Terraform → AWS). Version vectorielle : [pipeline-overview.svg](docs/images/pipeline-overview.svg).</sub>
 
 ---
 
-## Sommaire
+<details>
+<summary><b>📚 Sommaire complet</b> (cliquer pour ouvrir)</summary>
 
 1. [En 2 minutes, pour tout le monde](#-en-2-minutes-pour-tout-le-monde)
 2. [Le problème métier](#-le-problème-métier)
@@ -42,6 +57,9 @@
 16. [Limites et pistes](#-limites-et-pistes)
 17. [Glossaire](#-glossaire)
 18. [FAQ](#-faq)
+19. [Auteur et licence](#-auteur-et-licence)
+
+</details>
 
 ---
 
@@ -124,9 +142,10 @@ plus.
 | Panne | la rangée **B-INV2-S3** a un défaut électrique (−28 % de production) |
 | Données sales | ~1 % de doublons et ~1 % de lignes corrompues (valeur manquante, puissance négative, capteur bloqué à 9 999 °C, rangée inconnue) |
 
-Le scénario est conçu pour que le pipeline ait de vraies décisions à prendre. Il doit voir la
-zone C se salir jour après jour, et **ne pas** envoyer B-INV2-S3 au nettoyage : cette rangée a une
-panne, pas de la poussière.
+> [!NOTE]
+> Le scénario est conçu pour que le pipeline ait de vraies décisions à prendre. Il doit voir la
+> zone C se salir jour après jour, et **ne pas** envoyer B-INV2-S3 au nettoyage : cette rangée a une
+> panne, pas de la poussière.
 
 ---
 
@@ -233,6 +252,7 @@ garde la copie la plus récente (clé primaire `array_id + ts`).
 
 ### Le problème qu'il résout
 
+> [!IMPORTANT]
 > Les tests unitaires vérifient que le code fait ce que son auteur pense.
 > Le Data Canary vérifie que **les données** n'ont pas changé sans qu'on le veuille.
 
@@ -295,6 +315,47 @@ flowchart LR
     F -- non --> SC{"Score ≥ 85 ?"}
     SC -- non --> BL
     SC -- oui --> PR["✅ PROMOTE"]
+```
+
+### 🎮 À vous de jouer : PROMOTE ou BLOCK ?
+
+Trois modifications arrivent en revue. Prenez la place du canari : donnez votre verdict, puis cliquez
+pour voir le sien.
+
+<details>
+<summary><b>Manche 1.</b> « J'ai réécrit une partie du code. Les données produites sont les mêmes. »</summary>
+
+<br>
+
+**✅ PROMOTE, score 100.** Le code a changé, pas les chiffres. Le canari laisse passer : il juge les
+données, pas le style.
+
+</details>
+
+<details>
+<summary><b>Manche 2.</b> « J'ai simplifié le calcul de l'énergie : je compte maintenant par heure. »</summary>
+
+<br>
+
+**❌ BLOCK, score 55,6.** Les mesures arrivent tous les **quarts d'heure**. Compter chacune comme une
+heure entière multiplie l'énergie par 4. Le code tourne sans erreur, mais 8 contrôles échouent.
+
+</details>
+
+<details>
+<summary><b>Manche 3, le piège.</b> « J'ai juste renommé <code>performance_ratio</code> en <code>pr</code>. Aucun chiffre ne bouge. »</summary>
+
+<br>
+
+**❌ BLOCK, malgré un score de 93,8.** Le score dépasse le minimum de 85, mais une colonne a disparu du
+schéma et tous les dashboards qui la lisent casseraient. Un seul FAIL suffit à bloquer.
+
+</details>
+
+Pour rejouer une manche chez vous (`safe-refactor`, `unit-bug`, `renamed-column`) :
+
+```bash
+python -m sunops.demo --scenario renamed-column
 ```
 
 ### Résultats sur 4 scénarios
@@ -685,6 +746,9 @@ Actions) ; ailleurs, il est ignoré proprement.
 
 ## 🗂️ Structure du dépôt
 
+<details>
+<summary><b>Déplier l'arborescence</b></summary>
+
 ```text
 .
 ├── Jenkinsfile                  # CI/CD : quality gates → Data Canary → plan → approbation → deploy
@@ -711,6 +775,8 @@ Actions) ; ailleurs, il est ignoré proprement.
 ├── docs/images/                 # schémas et graphiques du README
 └── tests/
 ```
+
+</details>
 
 ---
 
@@ -752,6 +818,9 @@ Actions) ; ailleurs, il est ignoré proprement.
 
 ## 📖 Glossaire
 
+<details>
+<summary><b>12 mots pour tout comprendre</b></summary>
+
 | Terme | En clair |
 |---|---|
 | **Pipeline de données** | une chaîne d'étapes automatiques qui transforme des données brutes en informations utiles |
@@ -767,35 +836,82 @@ Actions) ; ailleurs, il est ignoré proprement.
 | **Infrastructure as Code** | décrire les serveurs et services cloud dans des fichiers (Terraform) plutôt qu'à la main |
 | **MAD** | dirham marocain |
 
+</details>
+
 ---
 
 ## ❓ FAQ
 
-**Les données sont-elles réelles ?**
+<details>
+<summary><b>Les données sont-elles réelles ?</b></summary>
+
+<br>
+
 Non. La centrale OZZ-1 est fictive et les mesures sont simulées, avec une physique plausible et
 des défauts volontaires. C'est ce qui permet de tester le pipeline sur des cas connus à l'avance
 (zone C sale, rangée en panne, doublons).
 
-**Pourquoi un canary si on a déjà des tests ?**
+</details>
+
+<details>
+<summary><b>Pourquoi un canary si on a déjà des tests ?</b></summary>
+
+<br>
+
 Les tests vérifient des règles connues à l'avance. Le canary détecte aussi les effets que personne
 n'a pensé à tester, en comparant directement les chiffres avant / après.
 
-**Que se passe-t-il au tout premier build, quand `main` n'existe pas encore ?**
+</details>
+
+<details>
+<summary><b>Que se passe-t-il au tout premier build, quand <code>main</code> n'existe pas encore ?</b></summary>
+
+<br>
+
 Le canary compare la branche à elle-même (PROMOTE) et le contrôle du contrat considère que c'est la
 première version.
 
-**Un changement voulu des chiffres (nouvelle règle métier) est-il bloqué ?**
+</details>
+
+<details>
+<summary><b>Un changement voulu des chiffres (nouvelle règle métier) est-il bloqué ?</b></summary>
+
+<br>
+
 Oui, par conception : le rapport montre l'impact exact, l'équipe le relit, puis ajuste les seuils
 de la table concernée dans `canary/thresholds.yml` dans la même pull request. Le changement de
 chiffres devient une décision visible dans l'historique Git.
 
-**Peut-on brancher Power BI ?**
+</details>
+
+<details>
+<summary><b>Peut-on brancher Power BI ?</b></summary>
+
+<br>
+
 Oui : les tables Gold sont dans le schéma `analytics` de PostgreSQL, lisibles par n'importe quel
 outil BI.
 
-
+</details>
 
 ---
 
-**Amine AIT ALI** · Élève-ingénieur Data & IA, ENSA Khouribga
-[Portfolio](https://amine-aitali-5752.netlify.app/) · [GitHub](https://github.com/amine-LabsCraft) · [LinkedIn](https://www.linkedin.com/in/amine-data-engineer)
+## 👤 Auteur et licence
+
+Avant de vous laisser partir, le canari passe ses derniers contrôles :
+
+| Contrôle | Question posée | Résultat | Preuve |
+|---|---|---|---|
+| `author` | qui a construit ce pipeline ? | ✅ PASS | **Amine Ait Ali**, élève-ingénieur Data & IA à l'ENSA Khouribga |
+| `lineage` | où voir la suite ? | ✅ PASS | [GitHub](https://github.com/amine-LabsCraft) · [Portfolio](https://amine-aitali-5752.netlify.app/) · [LinkedIn](https://www.linkedin.com/in/amine-data-engineer) |
+| `license` | peut-on réutiliser le code ? | ✅ PASS | Oui, [licence MIT](https://github.com/amine-LabsCraft/AWS-Jenkins-Pipeline/blob/main/LICENSE) : utilisez, modifiez, partagez, en gardant la mention de copyright |
+
+![Console Jenkins : auteur Amine Ait Ali, licence MIT, verdict PROMOTE, Finished: SUCCESS](docs/images/signature.svg)
+
+<p align="center">
+  <a href="https://github.com/amine-LabsCraft"><img alt="GitHub : amine-LabsCraft" src="https://img.shields.io/badge/GitHub-amine--LabsCraft-181717?style=for-the-badge&logo=github&logoColor=white"></a>
+  <a href="https://amine-aitali-5752.netlify.app/"><img alt="Portfolio d'Amine Ait Ali" src="https://img.shields.io/badge/Portfolio-visiter-eda100?style=for-the-badge&logo=netlify&logoColor=white"></a>
+  <a href="https://github.com/amine-LabsCraft/AWS-Jenkins-Pipeline/blob/main/LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/Licence-MIT-2f9e5b?style=for-the-badge"></a>
+</p>
+
+<p align="center"><a href="#readme-top">⬆️ Remonter au lever du soleil</a></p>

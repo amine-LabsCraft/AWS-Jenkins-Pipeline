@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">Fin du pipeline : Finished: SUCCESS</title>
+  <desc id="d">Console Jenkins. Auteur : Amine Ait Ali. Licence : MIT. Verdict du Data Canary : PROMOTE.</desc>
+  <defs>
+    <style>
+      text{font-size:18px}
+      .stage,.cmd,.out,.ok{font-family:Consolas,Menlo,monospace}
+      .stage{fill:#9aa7b8}.cmd{fill:#6da7ec}.out{fill:#fff6e5;font-weight:700}.ok{fill:#5fd39f;font-weight:700}
+      .l0{animation:k0 18s linear infinite}@keyframes k0{0%,2.0%{opacity:0}2.6%,97%{opacity:1}100%{opacity:0}}
+      .l1{animation:k1 18s linear infinite}@keyframes k1{0%,6.5%{opacity:0}7.1%,97%{opacity:1}100%{opacity:0}}
+      .l2{animation:k2 18s linear infinite}@keyframes k2{0%,11.0%{opacity:0}11.6%,97%{opacity:1}100%{opacity:0}}
+      .l3{animation:k3 18s linear infinite}@keyframes k3{0%,15.5%{opacity:0}16.1%,97%{opacity:1}100%{opacity:0}}
+      .l4{animation:k4 18s linear infinite}@keyframes k4{0%,20.0%{opacity:0}20.6%,97%{opacity:1}100%{opacity:0}}
+      .l5{animation:k5 18s linear infinite}@keyframes k5{0%,24.5%{opacity:0}25.1%,97%{opacity:1}100%{opacity:0}}
+      .l6{animation:k6 18s linear infinite}@keyframes k6{0%,29.0%{opacity:0}29.6%,97%{opacity:1}100%{opacity:0}}
+      .l7{animation:k7 18s linear infinite}@keyframes k7{0%,33.5%{opacity:0}34.1%,97%{opacity:1}100%{opacity:0}}
+      .l8{animation:k8 18s linear infinite}@keyframes k8{0%,38.0%{opacity:0}38.6%,97%{opacity:1}100%{opacity:0}}
+      .stamp{transform-origin:950px 262px;animation:stamp 18s ease-out infinite}
+      .bird{transform-origin:950px 210px;animation:hop 2.6s ease-in-out infinite}
+      .wing{transform-origin:932px 142px;animation:flap 2.6s ease-in-out infinite}
+      @keyframes stamp{0%,34%{opacity:0;transform:scale(1.6)}36%,97%{opacity:1;transform:none}100%{opacity:0}}
+      @keyframes hop{0%,60%,100%{transform:none}75%{transform:translateY(-14px)}88%{transform:none}94%{transform:translateY(-5px)}}
+      @keyframes flap{0%,60%,100%{transform:none}75%{transform:rotate(-26deg)}}
+      @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+    </style>
+  </defs>
+  <rect width="1200" height="340" rx="14" fill="#1a1620"/>
+  <path d="M0 48V14A14 14 0 0 1 14 0H1186A14 14 0 0 1 1200 14V48Z" fill="#2b2431"/>
+  <text x="40" y="31" fill="#d6d4ce" style="font-size:16px">Jenkins · sunops · dernière étape</text>
+  <text class="stage l0" x="40" y="88" xml:space="preserve">[Pipeline] stage (Auteur)</text>
+  <text class="cmd l1" x="40" y="115" xml:space="preserve">+ whoami</text>
+  <text class="out l2" x="40" y="142" xml:space="preserve">Amine Ait Ali</text>
+  <text class="stage l3" x="40" y="169" xml:space="preserve">[Pipeline] stage (Licence)</text>
+  <text class="cmd l4" x="40" y="196" xml:space="preserve">+ head -1 LICENSE</text>
+  <text class="out l5" x="40" y="223" xml:space="preserve">MIT License</text>
+  <text class="stage l6" x="40" y="250" xml:space="preserve">[Pipeline] stage (Data Canary)</text>
+  <text class="out l7" x="40" y="277" xml:space="preserve">verdict : PROMOTE</text>
+  <text class="ok l8" x="40" y="304" xml:space="preserve">Finished: SUCCESS</text>
+
+  <circle cx="950" cy="150" r="88" fill="#ffc145" opacity=".16"/>
+  <path d="M890 214H1010" stroke="#d6b28a" stroke-width="6" stroke-linecap="round"/>
+  <g class="bird">
+    <path d="M940 194v18M962 194v18" stroke="#e07b1f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M900 142l-32-13 10 32z" fill="#f0a91c"/>
+    <ellipse cx="946" cy="160" rx="50" ry="37" fill="#ffd23f"/>
+    <circle cx="984" cy="124" r="28" fill="#ffd23f"/>
+    <path d="M1009 116l24 9-24 9z" fill="#e07b1f"/>
+    <circle cx="992" cy="118" r="4.800" fill="#1a1620"/>
+    <path class="wing" d="M910 150c18-15 44-9 52 9-15 17-41 17-52-9z" fill="#f0a91c"/>
+  </g>
+  <g class="stamp">
+    <rect x="858" y="238" width="184" height="46" rx="23" fill="#e7f6e7" stroke="#2f9e5b" stroke-width="2.500"/>
+    <text x="950" y="268" text-anchor="middle" font-weight="800" fill="#17663a" style="font-size:20px">✓ PROMOTE</text>
+  </g>
+  <text x="950" y="315" text-anchor="middle" fill="#fff6e5">Merci d'avoir lu jusqu'ici !</text>
+</svg>
